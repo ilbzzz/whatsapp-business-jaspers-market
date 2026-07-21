@@ -30,9 +30,17 @@ app.use(json({ verify: verifyRequestSignature }));
 
 // Handle webhook verification handshake
 app.get("/webhook", function (req, res) {
+  const hubMode = req.query["hub.mode"];
+  const hubVerifyToken = req.query["hub.verify_token"];
+  const configVerifyToken = config.verifyToken;
+
+  const inputToken = Buffer.from(typeof hubVerifyToken === "string" ? hubVerifyToken : "");
+  const configToken = Buffer.from(typeof configVerifyToken === "string" ? configVerifyToken : "");
+
   if (
-    req.query["hub.mode"] != "subscribe" ||
-    req.query["hub.verify_token"] != config.verifyToken
+    hubMode !== "subscribe" ||
+    inputToken.length !== configToken.length ||
+    !crypto.timingSafeEqual(inputToken, configToken)
   ) {
     res.sendStatus(403);
     return;
@@ -99,7 +107,12 @@ function verifyRequestSignature(req, res, buf) {
       .createHmac("sha256", config.appSecret)
       .update(buf)
       .digest("hex");
-    if (signatureHash != expectedHash) {
+    const signatureHashBuffer = Buffer.from(signatureHash || "", "utf8");
+    const expectedHashBuffer = Buffer.from(expectedHash, "utf8");
+    if (
+      signatureHashBuffer.length !== expectedHashBuffer.length ||
+      !crypto.timingSafeEqual(signatureHashBuffer, expectedHashBuffer)
+    ) {
       throw new Error("Couldn't validate the request signature.");
     }
   }
