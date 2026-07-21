@@ -11,6 +11,8 @@ const redis = require('redis');
 const config = require('./config');
 
 const client = redis.createClient({
+  username: config.redisUsername,
+  password: config.redisPassword,
   socket: {
     host: config.redisHost,
     port: config.redisPort

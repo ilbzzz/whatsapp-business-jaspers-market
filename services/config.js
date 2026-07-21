@@ -29,6 +29,8 @@ module.exports = Object.freeze({
   port: process.env.PORT || 8080,
   redisHost: process.env.REDIS_HOST || "localhost",
   redisPort: process.env.REDIS_PORT || 6379,
+  redisPassword: process.env.REDIS_PASSWORD,
+  redisUsername: process.env.REDIS_USERNAME,
 
   checkEnvVariables: function () {
     ENV_VARS.forEach(function (key) {
