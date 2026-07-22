@@ -32,7 +32,7 @@ app.use(json({ verify: verifyRequestSignature }));
 app.get("/webhook", function (req, res) {
   if (
     req.query["hub.mode"] != "subscribe" ||
-    req.query["hub.verify_token"] != config.verifyToken
+    req.query["hub.verify_token"] != process.env.VERIFY_TOKEN
   ) {
     res.sendStatus(403);
     return;
@@ -96,7 +96,7 @@ function verifyRequestSignature(req, res, buf) {
     let elements = signature.split("=");
     let signatureHash = elements[1];
     let expectedHash = crypto
-      .createHmac("sha256", config.appSecret)
+      .createHmac("sha256", process.env.APP_SECRET)
       .update(buf)
       .digest("hex");
     if (signatureHash != expectedHash) {

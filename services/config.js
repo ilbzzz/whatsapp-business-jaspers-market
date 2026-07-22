@@ -20,11 +20,6 @@ const ENV_VARS = [
 ];
 
 module.exports = Object.freeze({
-  // Application information
-  appSecret: process.env.APP_SECRET,
-  accessToken: process.env.ACCESS_TOKEN,
-  verifyToken: process.env.VERIFY_TOKEN,
-
   // Server configuration
   port: process.env.PORT || 8080,
   redisHost: process.env.REDIS_HOST || "localhost",
@@ -33,7 +28,8 @@ module.exports = Object.freeze({
   checkEnvVariables: function () {
     ENV_VARS.forEach(function (key) {
       if (!process.env[key]) {
-        console.warn("WARNING: Missing the environment variable " + key);
+        console.error("FATAL ERROR: Missing the environment variable " + key);
+        process.exit(1);
       }
     });
   }
