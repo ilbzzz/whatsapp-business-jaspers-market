@@ -14,6 +14,10 @@ const api = new FacebookAdsApi(config.accessToken);
 
 module.exports = class GraphApi {
   static async #makeApiCall(messageId, senderPhoneNumberId, requestBody) {
+    if (!/^\d+$/.test(senderPhoneNumberId)) {
+      throw new Error("Invalid senderPhoneNumberId");
+    }
+
     try {
       // Mark as read and send typing indicator
       if (messageId) {
