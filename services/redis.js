@@ -25,20 +25,28 @@ client.connect();
 
 module.exports = class Cache {
     static async insert(key) {
+        if (typeof key !== "string") {
+          return;
+        }
+
         /**
          * As of when this was written, the redis client doesn't support
          * setting a TTL on members of the set dataytype. Instead, we'll
          * use the standard hash map with a dummy value to mimic one.
         */
-        await client.set(key, "");
+        await client.set(`message-${key}`, "");
 
         // Assume that most "delivered / read" webhooks will happen within
         // 15 seconds.
-        await client.expire(key, 15);
+        await client.expire(`message-${key}`, 15);
     }
 
     static async remove(key) {
-        let resp = await client.del(key);
+        if (typeof key !== "string") {
+          return false;
+        }
+
+        let resp = await client.del(`message-${key}`);
 
         /**
          * Optionally, your application can measure / report the ingress latency
