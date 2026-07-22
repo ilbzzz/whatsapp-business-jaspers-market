@@ -99,7 +99,14 @@ function verifyRequestSignature(req, res, buf) {
       .createHmac("sha256", config.appSecret)
       .update(buf)
       .digest("hex");
-    if (signatureHash != expectedHash) {
+    if (
+      !signatureHash ||
+      signatureHash.length !== expectedHash.length ||
+      !crypto.timingSafeEqual(
+        Buffer.from(signatureHash, "utf8"),
+        Buffer.from(expectedHash, "utf8")
+      )
+    ) {
       throw new Error("Couldn't validate the request signature.");
     }
   }
