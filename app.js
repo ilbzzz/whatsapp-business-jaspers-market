@@ -30,15 +30,27 @@ app.use(json({ verify: verifyRequestSignature }));
 
 // Handle webhook verification handshake
 app.get("/webhook", function (req, res) {
+  const mode = req.query["hub.mode"];
+  const token = req.query["hub.verify_token"];
+  const configToken = config.verifyToken;
+
   if (
-    req.query["hub.mode"] != "subscribe" ||
-    req.query["hub.verify_token"] != config.verifyToken
+    mode === "subscribe" &&
+    typeof token === "string" &&
+    typeof configToken === "string"
   ) {
-    res.sendStatus(403);
-    return;
+    const bufferToken = Buffer.from(token);
+    const bufferConfigToken = Buffer.from(configToken);
+    if (
+      bufferToken.length === bufferConfigToken.length &&
+      crypto.timingSafeEqual(bufferToken, bufferConfigToken)
+    ) {
+      res.send(req.query["hub.challenge"]);
+      return;
+    }
   }
 
-  res.send(req.query["hub.challenge"]);
+  res.sendStatus(403);
 });
 
 // Handle incoming messages
@@ -98,10 +110,19 @@ function verifyRequestSignature(req, res, buf) {
     let expectedHash = crypto
       .createHmac("sha256", config.appSecret)
       .update(buf)
-      .digest("hex");
-    if (signatureHash != expectedHash) {
-      throw new Error("Couldn't validate the request signature.");
+      .digest();
+    if (
+      typeof signatureHash === "string"
+    ) {
+      const signatureHashBuffer = Buffer.from(signatureHash, "hex");
+      if (
+        signatureHashBuffer.length === expectedHash.length &&
+        crypto.timingSafeEqual(signatureHashBuffer, expectedHash)
+      ) {
+        return;
+      }
     }
+    throw new Error("Couldn't validate the request signature.");
   }
 }
 
