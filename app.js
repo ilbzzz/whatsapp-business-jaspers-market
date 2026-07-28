@@ -38,7 +38,7 @@ app.get("/webhook", function (req, res) {
     return;
   }
 
-  res.send(req.query["hub.challenge"]);
+  res.type("text/plain").send(req.query["hub.challenge"]);
 });
 
 // Handle incoming messages
