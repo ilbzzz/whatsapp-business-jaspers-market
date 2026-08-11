@@ -12,7 +12,7 @@ module.exports = class Message {
     this.id = rawMessage.id;
 
     let type = rawMessage.type;
-    if (type === 'interactive') {
+    if (type === 'interactive' && rawMessage.interactive && rawMessage.interactive.button_reply) {
       this.type = rawMessage.interactive.button_reply.id;
     } else {
       this.type = 'unknown'
