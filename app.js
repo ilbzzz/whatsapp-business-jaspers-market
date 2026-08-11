@@ -91,17 +91,17 @@ function verifyRequestSignature(req, res, buf) {
   let signature = req.headers["x-hub-signature-256"];
 
   if (!signature) {
-    console.warn(`Couldn't find "x-hub-signature-256" in headers.`);
-  } else {
-    let elements = signature.split("=");
-    let signatureHash = elements[1];
-    let expectedHash = crypto
-      .createHmac("sha256", config.appSecret)
-      .update(buf)
-      .digest("hex");
-    if (signatureHash != expectedHash) {
-      throw new Error("Couldn't validate the request signature.");
-    }
+    throw new Error("Couldn't find \"x-hub-signature-256\" in headers.");
+  }
+
+  let elements = signature.split("=");
+  let signatureHash = elements[1];
+  let expectedHash = crypto
+    .createHmac("sha256", config.appSecret)
+    .update(buf)
+    .digest("hex");
+  if (signatureHash != expectedHash) {
+    throw new Error("Couldn't validate the request signature.");
   }
 }
 
