@@ -25,20 +25,22 @@ client.connect();
 
 module.exports = class Cache {
     static async insert(key) {
+        const prefixedKey = `whatsapp_msg:${key}`;
         /**
          * As of when this was written, the redis client doesn't support
          * setting a TTL on members of the set dataytype. Instead, we'll
          * use the standard hash map with a dummy value to mimic one.
         */
-        await client.set(key, "");
+        await client.set(prefixedKey, "");
 
         // Assume that most "delivered / read" webhooks will happen within
         // 15 seconds.
-        await client.expire(key, 15);
+        await client.expire(prefixedKey, 15);
     }
 
     static async remove(key) {
-        let resp = await client.del(key);
+        const prefixedKey = `whatsapp_msg:${key}`;
+        let resp = await client.del(prefixedKey);
 
         /**
          * Optionally, your application can measure / report the ingress latency
